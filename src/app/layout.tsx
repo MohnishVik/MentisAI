@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toaster";
 import { Header } from "@/components/header";
 import { PwaLoader } from "@/components/pwa-loader";
+import { EEGProvider } from "@/context/eeg-context";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -30,12 +31,14 @@ export default function RootLayout({
           inter.variable
         )}
       >
-        <div className="relative flex min-h-dvh flex-col bg-background">
-          <Header />
-          <main className="flex-1">{children}</main>
-        </div>
-        <Toaster />
-        <PwaLoader />
+        <EEGProvider>
+          <div className="relative flex min-h-dvh flex-col bg-background">
+            <Header />
+            <main className="flex-1">{children}</main>
+          </div>
+          <Toaster />
+          <PwaLoader />
+        </EEGProvider>
       </body>
     </html>
   );
