@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
-import { AuthProvider } from "@/lib/auth-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { Header } from "@/components/header";
 import { PwaLoader } from "@/components/pwa-loader";
@@ -31,13 +30,11 @@ export default function RootLayout({
           inter.variable
         )}
       >
-        <AuthProvider>
-          <div className="relative flex min-h-dvh flex-col bg-background">
-            <Header />
-            <main className="flex-1">{children}</main>
-          </div>
-          <Toaster />
-        </AuthProvider>
+        <div className="relative flex min-h-dvh flex-col bg-background">
+          <Header />
+          <main className="flex-1">{children}</main>
+        </div>
+        <Toaster />
         <PwaLoader />
       </body>
     </html>

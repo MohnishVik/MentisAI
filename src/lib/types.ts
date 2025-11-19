@@ -1,8 +1,3 @@
-import type { User } from 'firebase/auth';
-
-export type AppUser = User & {
-  consent?: UserConsent;
-};
 
 export interface UserConsent {
   analytics: boolean;

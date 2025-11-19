@@ -15,12 +15,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { getAnalogyAction } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Icons } from "@/components/icons";
-import type { AppUser, UserState } from "@/lib/types";
+import type { UserState } from "@/lib/types";
 
 interface InterventionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  user: AppUser;
   lastState: UserState;
 }
 
@@ -31,9 +30,7 @@ const quiz = {
 
 export function InterventionDialog({
   open,
-  onOpencha
-nge,
-  user,
+  onOpenChange,
   lastState,
 }: InterventionDialogProps) {
   const { toast } = useToast();
@@ -41,22 +38,11 @@ nge,
   const [analogy, setAnalogy] = useState<string | null>(null);
 
   const handleGenerateAnalogy = async () => {
-    if (!user.consent?.llm) {
-      toast({
-        title: "Consent Required",
-        description:
-          "Please enable 'AI-Powered Analogies' in your settings to use this feature.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setIsLoading(true);
     setAnalogy(null);
     try {
       const result = await getAnalogyAction({
         topic: quiz.topic,
-        uid: user.uid,
       });
       if (result.error) {
         toast({
@@ -74,7 +60,7 @@ nge,
         variant: "destructive",
       });
     } finally {
-      setIsLoading.false);
+      setIsLoading(false);
     }
   };
 
@@ -111,7 +97,7 @@ nge,
         <AlertDialogFooter className="sm:justify-between">
           <Button
             onClick={handleGenerateAnalogy}
-            disabled={isLoading || !user.consent?.llm}
+            disabled={isLoading}
           >
             {isLoading && (
               <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />

@@ -1,61 +1,76 @@
+
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-provider";
-import { AuthForm } from "@/components/auth-form";
-import { Icons } from "@/components/icons";
+import { useState, useEffect, useCallback } from "react";
+import type { EEGDataPoint, UserState } from "@/lib/types";
+import { EEGSimulator } from "@/components/dashboard/eeg-simulator";
+import { EEGGraph } from "@/components/dashboard/eeg-graph";
+import { StateDisplay } from "@/components/dashboard/state-display";
+import { InterventionDialog } from "@/components/dashboard/intervention-dialog";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+const MAX_DATA_POINTS = 50;
 
 export default function Home() {
-  const { user, loading } = useAuth();
-  const router = useRouter();
+  const [eegData, setEegData] = useState<EEGDataPoint[]>([]);
+  const [currentState, setCurrentState] = useState<UserState>("focused");
+  const [isInterventionOpen, setInterventionOpen] = useState(false);
 
-  useEffect(() => {
-    if (!loading && user) {
-      router.push("/dashboard");
-    }
-  }, [user, loading, router]);
-
-  if (loading || user) {
-    return (
-      <div className="flex min-h-[80dvh] items-center justify-center">
-        <Icons.spinner className="h-10 w-10 animate-spin" />
-      </div>
+  const handleData = useCallback((newDataPoint: EEGDataPoint) => {
+    setEegData((prevData) =>
+      [...prevData, newDataPoint].slice(-MAX_DATA_POINTS)
     );
-  }
+  }, []);
+
+  const handleStateChange = useCallback((newState: UserState) => {
+    setCurrentState(newState);
+    if (newState === "distracted") {
+      setInterventionOpen(true);
+    }
+  }, []);
 
   return (
-    <div className="container relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center py-10 md:grid lg:max-w-none lg:grid-cols-2 lg:px-0">
-      <div className="relative hidden h-full flex-col bg-muted p-10 text-white dark:border-r lg:flex">
-        <div
-          className="absolute inset-0 bg-primary"
-          style={{
-            backgroundImage:
-              "url('https://images.unsplash.com/photo-1599671536754-8b656b268597?q=80&w=2070&auto=format&fit=crop')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundBlendMode: "overlay",
-            opacity: 0.8,
-          }}
-        />
-        <div className="relative z-20 flex items-center text-lg font-medium">
-          <Icons.logo className="mr-2 h-8 w-8" />
-          NeuroFocus PWA
+    <div className="container mx-auto p-4 md:p-8">
+      <div className="grid gap-6 md:grid-cols-3">
+        <div className="md:col-span-3">
+          <h1 className="text-3xl font-bold tracking-tight">
+            Welcome to NeuroFocus
+          </h1>
+          <p className="text-muted-foreground">
+            Your real-time neurofeedback dashboard is active.
+          </p>
         </div>
-        <div className="relative z-20 mt-auto">
-          <blockquote className="space-y-2">
-            <p className="text-lg">
-              &ldquo;Harness your focus. Understand your mind. All with absolute privacy.&rdquo;
-            </p>
-            <footer className="text-sm">A Demo by Firebase Studio</footer>
-          </blockquote>
+
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle>Live EEG Simulation</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <EEGGraph data={eegData} />
+          </CardContent>
+        </Card>
+
+        <div className="space-y-6">
+          <StateDisplay state={currentState} />
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Simulator Controls</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <EEGSimulator
+                onData={handleData}
+                onStateChange={handleStateChange}
+              />
+            </CardContent>
+          </Card>
         </div>
       </div>
-      <div className="lg:p-8">
-        <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-          <AuthForm />
-        </div>
-      </div>
+      <InterventionDialog
+        open={isInterventionOpen}
+        onOpenChange={setInterventionOpen}
+        lastState={currentState}
+      />
     </div>
   );
 }
