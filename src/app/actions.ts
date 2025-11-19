@@ -4,6 +4,7 @@ import { generateLearningAnalogy } from "@/ai/flows/generate-learning-analogy";
 
 interface ActionInput {
   topic: string;
+  question?: string; // question is optional now
 }
 
 interface ActionResult {
@@ -14,12 +15,13 @@ interface ActionResult {
 export async function getAnalogyAction(
   input: ActionInput
 ): Promise<ActionResult> {
-  const { topic } = input;
+  const { topic, question } = input;
 
   try {
     // Call the Genkit flow to generate the analogy
     const result = await generateLearningAnalogy({
       topic,
+      question: question || "Explain this topic simply.",
       difficulty: "easy",
     });
 

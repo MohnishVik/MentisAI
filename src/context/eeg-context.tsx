@@ -11,9 +11,11 @@ import React, {
 import type { EEGDataPoint, UserState } from "@/lib/types";
 
 const MAX_DATA_POINTS = 50;
+const ALL_STATES: UserState[] = ["focused", "distracted", "drowsy", "confused"];
 
 // Simple rule-based classifier
-function classifyState(data: EEGDataPoint[]): UserState {
+function classifyState(data: EEGDataPoint[], forcedState?: UserState): UserState {
+  if (forcedState) return forcedState;
   if (data.length < 4) return "confused";
   const recentData = data.slice(-4);
   const avg = recentData.reduce(
@@ -39,21 +41,39 @@ function classifyState(data: EEGDataPoint[]): UserState {
   return "confused";
 }
 
-// Function to generate a more "focused" data pattern
-const generateFocusedData = () => ({
-  alpha: 6 + Math.random() * 4, // high alpha
-  beta: 2 + Math.random() * 4, // low-mid beta
-  theta: 1 + Math.random() * 3, // low theta
-  attention: 80 + Math.random() * 20, // high attention
-});
-
-// Function to generate a more "distracted" data pattern
-const generateDistractedData = () => ({
-  alpha: 2 + Math.random() * 3, // low alpha
-  beta: 7 + Math.random() * 3, // high beta
-  theta: 3 + Math.random() * 4, // mid theta
-  attention: 20 + Math.random() * 30, // low attention
-});
+const generateDataForState = (state: UserState): Omit<EEGDataPoint, 'timestamp'> => {
+    switch(state) {
+        case 'focused':
+            return {
+                alpha: 6 + Math.random() * 4, // high alpha
+                beta: 2 + Math.random() * 4, // low-mid beta
+                theta: 1 + Math.random() * 3, // low theta
+                attention: 80 + Math.random() * 20, // high attention
+            };
+        case 'distracted':
+            return {
+                alpha: 2 + Math.random() * 3, // low alpha
+                beta: 7 + Math.random() * 3, // high beta
+                theta: 3 + Math.random() * 4, // mid theta
+                attention: 20 + Math.random() * 30, // low attention
+            };
+        case 'drowsy':
+             return {
+                alpha: 4 + Math.random() * 3,
+                beta: 2 + Math.random() * 3,
+                theta: 7 + Math.random() * 3, // high theta
+                attention: 10 + Math.random() * 20, // very low attention
+            };
+        case 'confused':
+        default:
+            return {
+                alpha: Math.random() * 10,
+                beta: Math.random() * 10,
+                theta: Math.random() * 10,
+                attention: Math.random() * 100,
+            };
+    }
+}
 
 
 interface EEGContextType {
@@ -61,8 +81,8 @@ interface EEGContextType {
   currentState: UserState;
   isRunning: boolean;
   setIsRunning: (running: boolean) => void;
-  generationMode: 'random' | 'focused' | 'distracted';
-  setGenerationMode: (mode: 'random' | 'focused' | 'distracted') => void;
+  generationMode: UserState | 'random';
+  setGenerationMode: (mode: UserState | 'random') => void;
   isInterventionOpen: boolean;
   setInterventionOpen: (open: boolean) => void;
   isDrowsyOpen: boolean;
@@ -79,11 +99,12 @@ export const EEGProvider = ({ children }: { children: React.ReactNode }) => {
   const dataHistoryRef = useRef<EEGDataPoint[]>([]);
   
   const [isRunning, setIsRunning] = useState(true);
-  const [generationMode, setGenerationMode] = useState<'random' | 'focused' | 'distracted'>('random');
+  const [generationMode, setGenerationMode] = useState<UserState | 'random'>('random');
 
   const [isInterventionOpen, setInterventionOpen] = useState(false);
   const [isDrowsyOpen, setDrowsyOpen] = useState(false);
   const [isConfusedOpen, setConfusedOpen] = useState(false);
+  const lastStateChangeRef = useRef<UserState | null>(null);
 
   const handleData = useCallback((newDataPoint: EEGDataPoint) => {
     setEegData((prevData) =>
@@ -92,7 +113,13 @@ export const EEGProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const handleStateChange = useCallback((newState: UserState) => {
+     if (lastStateChangeRef.current === newState) return;
+    lastStateChangeRef.current = newState;
+    
     setCurrentState(newState);
+
+    if (isInterventionOpen || isDrowsyOpen || isConfusedOpen) return;
+
     if (newState === "distracted") {
       setInterventionOpen(true);
     } else if (newState === 'drowsy') {
@@ -100,48 +127,49 @@ export const EEGProvider = ({ children }: { children: React.ReactNode }) => {
     } else if (newState === 'confused') {
       setConfusedOpen(true);
     }
-  }, []);
+  }, [isInterventionOpen, isDrowsyOpen, isConfusedOpen]);
 
   useEffect(() => {
     if (!isRunning) return;
 
-    const dataIntervalMs = generationMode === 'random' ? 10000 : 250;
+    const dataIntervalMs = generationMode === 'random' ? 1000 : 250;
+    const stateIntervalMs = 10000;
 
     const dataInterval = setInterval(() => {
-      let newDataPoint: Omit<EEGDataPoint, 'timestamp'>;
-
-      switch(generationMode) {
-        case 'focused':
-          newDataPoint = generateFocusedData();
-          break;
-        case 'distracted':
-          newDataPoint = generateDistractedData();
-          break;
-        default: // random
-          newDataPoint = {
-            alpha: Math.random() * 10,
-            beta: Math.random() * 10,
-            theta: Math.random() * 10,
-            attention: Math.random() * 100,
-          };
-          break;
+      let activeState: UserState;
+      if (generationMode === 'random') {
+        // In random mode, the state is driven by the state interval, not classification
+        activeState = currentState; 
+      } else {
+        activeState = generationMode;
       }
-      
+      const newDataPoint = generateDataForState(activeState);
       const timedDataPoint = { ...newDataPoint, timestamp: Date.now() };
       dataHistoryRef.current = [...dataHistoryRef.current, timedDataPoint].slice(-50);
       handleData(timedDataPoint);
     }, dataIntervalMs);
 
     const classificationInterval = setInterval(() => {
-      const state = classifyState(dataHistoryRef.current);
-      handleStateChange(state);
+        if (generationMode !== 'random') {
+             const state = classifyState(dataHistoryRef.current, generationMode);
+             handleStateChange(state);
+        }
     }, 1000);
+
+    let stateInterval: NodeJS.Timeout | null = null;
+    if (generationMode === 'random') {
+        stateInterval = setInterval(() => {
+            const nextState = ALL_STATES[Math.floor(Math.random() * ALL_STATES.length)];
+            handleStateChange(nextState);
+        }, stateIntervalMs);
+    }
 
     return () => {
       clearInterval(dataInterval);
       clearInterval(classificationInterval);
+      if (stateInterval) clearInterval(stateInterval);
     };
-  }, [handleData, handleStateChange, isRunning, generationMode]);
+  }, [handleData, handleStateChange, isRunning, generationMode, currentState]);
 
   const value = {
     eegData,

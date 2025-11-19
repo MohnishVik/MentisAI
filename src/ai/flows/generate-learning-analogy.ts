@@ -13,6 +13,7 @@ import {z} from 'genkit';
 
 const GenerateLearningAnalogyInputSchema = z.object({
   topic: z.string().describe('The topic for which to generate an analogy.'),
+  question: z.string().optional().describe('A specific question about the topic.'),
   difficulty: z
     .string()
     .describe('The difficulty level of the analogy (e.g., easy, medium, hard).'),
@@ -40,11 +41,18 @@ const generateLearningAnalogyPrompt = ai.definePrompt({
   name: 'generateLearningAnalogyPrompt',
   input: {schema: GenerateLearningAnalogyInputSchema},
   output: {schema: GenerateLearningAnalogyOutputSchema},
-  prompt: `You are a helpful AI assistant that generates analogies for learning new topics.
+  prompt: `You are a helpful AI assistant. Your goal is to help a user who is feeling unfocused.
 
-  Generate an analogy for the following topic, tailored to the specified difficulty level.
+  Task:
+  - If a specific question is provided, answer it clearly and concisely.
+  - If no specific question is provided, generate a simple, creative, and easy-to-understand analogy for the given topic.
+
+  Tailor your response to the specified difficulty level.
 
   Topic: {{{topic}}}
+  {{#if question}}
+  Question: {{{question}}}
+  {{/if}}
   Difficulty: {{{difficulty}}}
   `,
 });
