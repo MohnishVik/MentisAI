@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -17,6 +18,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/logic/auth-context";
+import { useToast } from "@/hooks/use-toast";
+import { Icons } from "@/components/icons";
 
 const formSchema = z.object({
   name: z.string().min(1, { message: "Name is required." }),
@@ -26,6 +30,10 @@ const formSchema = z.object({
 
 export function SignupForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { signUp } = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -36,9 +44,24 @@ export function SignupForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // TODO: Handle form submission
-    console.log(values);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    try {
+      await signUp(values.name, values.email, values.password);
+      toast({
+        title: "Account Created",
+        description: "Please check your email to verify your account.",
+      });
+      router.push("/login");
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Sign Up Failed",
+        description: (error as Error).message,
+      });
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -52,7 +75,7 @@ export function SignupForm() {
               <FormItem>
                 <FormLabel>Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Your Name" {...field} />
+                  <Input placeholder="Your Name" {...field} disabled={isLoading} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -65,7 +88,7 @@ export function SignupForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input placeholder="name@example.com" {...field} />
+                  <Input placeholder="name@example.com" {...field} disabled={isLoading} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -83,6 +106,7 @@ export function SignupForm() {
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
                       {...field}
+                      disabled={isLoading}
                     />
                     <Button
                       type="button"
@@ -90,6 +114,7 @@ export function SignupForm() {
                       size="icon"
                       className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground"
                       onClick={() => setShowPassword(!showPassword)}
+                      disabled={isLoading}
                     >
                       {showPassword ? <EyeOff /> : <Eye />}
                     </Button>
@@ -99,7 +124,8 @@ export function SignupForm() {
               </FormItem>
             )}
           />
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading && <Icons.spinner className="mr-2 animate-spin" />}
             Create Account
           </Button>
         </form>
