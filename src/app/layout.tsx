@@ -31,6 +31,7 @@ export default function RootLayout({
           inter.variable,
           "dark" // Force dark theme
         )}
+        suppressHydrationWarning={true}
       >
         <EEGProvider>
           <div className="relative flex min-h-dvh flex-col bg-background">
