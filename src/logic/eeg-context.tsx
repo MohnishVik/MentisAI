@@ -7,7 +7,7 @@ import React, {
   useState,
   useEffect,
   useMemo,
-} from 'use-client';
+} from 'react';
 import { Brain, EEGData, FocusState } from '@/lib/brain';
 
 const MAX_DATA_POINTS = 30;
