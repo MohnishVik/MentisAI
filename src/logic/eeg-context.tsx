@@ -19,11 +19,9 @@ interface EEGContextType {
   data: EEGData[];
   attention: number;
   state: FocusState;
-  isDistracted: boolean;
-  isInterventionActive: boolean;
-  setInterventionActive: (isActive: boolean) => void;
   isDialogOpen: boolean;
-  setIsDialogOpen: (isOpen: boolean) => void;
+  interventionType: FocusState | null;
+  closeIntervention: () => void;
   startSimulation: () => void;
   stopSimulation: () => void;
 }
@@ -32,30 +30,27 @@ const EEGContext = createContext<EEGContextType | undefined>(undefined);
 
 export function EEGProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<EEGData[]>([]);
-  const [attention, setAttention] = useState(0.5);
+  const [attention, setAttention] = useState(0.7);
   const [state, setState] = useState<FocusState>('focused');
   
-  const [isInterventionActive, _setInterventionActive] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const cooldownTimer = useRef<NodeJS.Timeout | null>(null);
+  const [interventionType, setInterventionType] = useState<FocusState | null>(null);
+  
+  // This ref now tracks whether an intervention is on cooldown.
+  const isInterventionOnCooldown = useRef(false);
 
   const brain = useMemo(() => new Brain(), []);
 
-  const setInterventionActive = useCallback((isActive: boolean) => {
-    _setInterventionActive(isActive);
-    
-    // If an intervention is ending (isActive is false), start the cooldown.
-    if (!isActive) {
-      if (cooldownTimer.current) {
-        clearTimeout(cooldownTimer.current);
-      }
-      // After the cooldown, set isInterventionActive back to false,
-      // allowing a new intervention to be triggered.
-      cooldownTimer.current = setTimeout(() => {
-        _setInterventionActive(false);
-        cooldownTimer.current = null;
-      }, INTERVENTION_COOLDOWN);
-    }
+  // This function is called by the dialog when it's closed by the user.
+  const closeIntervention = useCallback(() => {
+    setIsDialogOpen(false);
+    setInterventionType(null);
+    isInterventionOnCooldown.current = true; // Start the cooldown
+
+    // After the cooldown period, reset the flag.
+    setTimeout(() => {
+      isInterventionOnCooldown.current = false;
+    }, INTERVENTION_COOLDOWN);
   }, []);
 
   const startSimulation = useCallback(() => {
@@ -67,6 +62,7 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
   }, [brain]);
 
   useEffect(() => {
+    // Brain callback to update chart data
     brain.onData = (newDataPoint: EEGData) => {
       setData(prevData => {
         const updatedData = [...prevData, newDataPoint];
@@ -77,22 +73,32 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
       });
     };
 
+    // Brain callback to update state and trigger interventions
     brain.onStateChange = (newState: FocusState, newAttention: number) => {
       setState(newState);
       setAttention(newAttention);
+
+      // Check if an intervention should be triggered
+      const shouldTrigger = 
+        newState !== 'focused' && 
+        !isInterventionOnCooldown.current && 
+        !isDialogOpen;
+
+      if (shouldTrigger) {
+        setInterventionType(newState); // Set the type of intervention
+        setIsDialogOpen(true); // Open the dialog
+      }
     };
     
-    // Pause the brain's state-changing mechanism only when the dialog is open
+    // Tell the brain simulation whether to pause its state-changing logic
     brain.isPaused = isDialogOpen;
 
-
+    // Start the simulation when the component mounts
     startSimulation();
 
+    // Clean up on unmount
     return () => {
       stopSimulation();
-      if (cooldownTimer.current) {
-        clearTimeout(cooldownTimer.current);
-      }
     };
   }, [brain, startSimulation, stopSimulation, isDialogOpen]);
 
@@ -100,11 +106,9 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
     data,
     attention,
     state,
-    isDistracted: state === 'distracted',
-    isInterventionActive,
-    setInterventionActive,
     isDialogOpen,
-    setIsDialogOpen,
+    interventionType,
+    closeIntervention,
     startSimulation,
     stopSimulation,
   };

@@ -17,6 +17,7 @@ import { Icons } from './icons';
 import { useEEG } from '@/logic/eeg-context';
 import { cn } from '@/lib/utils';
 import { generateAnalogy } from '@/ai/generate-analogy';
+import type { FocusState } from '@/lib/brain';
 
 const quizQuestions = [
   {
@@ -55,33 +56,33 @@ export function InterventionDialog() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [activeQuiz, setActiveQuiz] = useState(quizQuestions[0]);
-  
   const { toast } = useToast();
-  const { state, isInterventionActive, setInterventionActive, isDialogOpen, setIsDialogOpen } = useEEG();
-  const triggeredState = useRef<string | null>(null);
+  
+  // The context now provides the intervention state and a function to close it.
+  const { interventionType, isDialogOpen, closeIntervention } = useEEG();
 
+  // Use a ref to hold the intervention type so it doesn't change during the dialog's lifecycle.
+  const triggeredState = useRef<FocusState | null>(null);
 
   useEffect(() => {
-    if (
-      (state === 'distracted' || state === 'confused' || state === 'drowsy') &&
-      !isInterventionActive && !isDialogOpen
-    ) {
-      triggeredState.current = state;
+    // When the dialog is told to open, latch the intervention type.
+    if (isDialogOpen && interventionType) {
+      triggeredState.current = interventionType;
       
-      if (state === 'distracted') {
+      // If the intervention is a quiz, pick a new random question.
+      if (interventionType === 'distracted') {
         setActiveQuiz(quizQuestions[Math.floor(Math.random() * quizQuestions.length)]);
       }
-
-      setIsDialogOpen(true);
-      setInterventionActive(true); // Signal that an intervention is starting
+      // Reset local state for the new dialog instance.
       setSelectedAnswer(null);
     }
-  }, [state, isInterventionActive, isDialogOpen, setInterventionActive, setIsDialogOpen]);
+  }, [isDialogOpen, interventionType]);
 
+
+  // This single handler now manages closing the dialog for all cases.
+  // The context handles the cooldown logic.
   const handleClose = () => {
-    setIsDialogOpen(false);
-    // This will start the cooldown in the context
-    setInterventionActive(false); 
+    closeIntervention();
   };
 
   const handleGenerateAnalogy = async () => {
@@ -100,7 +101,7 @@ export function InterventionDialog() {
       });
     } finally {
       setIsGenerating(false);
-      handleClose();
+      handleClose(); // Close dialog after action
     }
   };
 
@@ -116,7 +117,7 @@ export function InterventionDialog() {
           : activeQuiz.explanation,
         variant: isCorrect ? 'default' : 'destructive',
       });
-      handleClose();
+      handleClose(); // Close dialog after action
     }, 500);
   };
 
@@ -209,24 +210,15 @@ export function InterventionDialog() {
           </>
         );
       default:
-        return (
-           <AlertDialogHeader>
-              <AlertDialogTitle>Attention Check</AlertDialogTitle>
-              <AlertDialogDescription>
-                Please refocus on your learning session.
-              </AlertDialogDescription>
-              <AlertDialogFooter>
-                 <AlertDialogAction onClick={handleClose}>
-                    Dismiss
-                  </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogHeader>
-        );
+        // This case should not happen if logic is correct, but it's a safe fallback.
+        return null; 
     }
   };
 
   return (
-    <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+    // The dialog's open state is now directly controlled by the context.
+    // onOpenChange is not needed as the context handles closing.
+    <AlertDialog open={isDialogOpen}>
       <AlertDialogContent>{renderContent()}</AlertDialogContent>
     </AlertDialog>
   );
