@@ -29,11 +29,11 @@ export function InterventionDialog({ isOpen }: InterventionDialogProps) {
   const { state } = useEEG();
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !isDialogOpen) {
       setIsDialogOpen(true);
       setSelectedAnswer(null); // Reset selection when dialog opens
     }
-  }, [isOpen]);
+  }, [isOpen, isDialogOpen]);
 
   const handleClose = () => {
     setIsDialogOpen(false);
@@ -54,14 +54,18 @@ export function InterventionDialog({ isOpen }: InterventionDialogProps) {
   const handleQuizAnswer = (answer: string) => {
     setSelectedAnswer(answer);
     const isCorrect = answer === 'B';
-    toast({
-      title: isCorrect ? 'Correct!' : 'Not Quite!',
-      description: isCorrect 
-        ? 'Great job! You\'re back on track.'
-        : 'The hippocampus is primarily involved in memory formation.',
-      variant: isCorrect ? 'default' : 'destructive',
-    });
-    setTimeout(() => handleClose(), 500);
+    
+    // Use a timeout to show the selection state before closing
+    setTimeout(() => {
+      toast({
+        title: isCorrect ? 'Correct!' : 'Not Quite!',
+        description: isCorrect 
+          ? 'Great job! You\'re back on track.'
+          : 'The hippocampus is primarily involved in memory formation.',
+        variant: isCorrect ? 'default' : 'destructive',
+      });
+      handleClose();
+    }, 500);
   };
 
 
@@ -76,19 +80,28 @@ export function InterventionDialog({ isOpen }: InterventionDialogProps) {
                 It seems your focus has drifted. A quick question to get you back on track.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <div className="rounded-lg border p-4">
+            <div className="rounded-lg border p-4 my-4">
               <h4 className="font-semibold mb-3">
                 What is the primary function of the hippocampus?
               </h4>
               <div className="space-y-2">
-                <Button variant={selectedAnswer === 'A' ? 'secondary' : 'outline'} className="w-full justify-start" onClick={() => handleQuizAnswer('A')}>
-                  A) Emotional regulation
+                <Button 
+                    variant={selectedAnswer === 'A' ? 'secondary' : 'outline'} 
+                    className="w-full justify-start h-auto py-3" 
+                    onClick={() => handleQuizAnswer('A')}>
+                  <span className="mr-3 font-bold">A)</span> Emotional regulation
                 </Button>
-                <Button variant={selectedAnswer === 'B' ? 'secondary' : 'outline'} className="w-full justify-start" onClick={() => handleQuizAnswer('B')}>
-                  B) Memory formation
+                <Button 
+                    variant={selectedAnswer === 'B' ? 'secondary' : 'outline'} 
+                    className="w-full justify-start h-auto py-3" 
+                    onClick={() => handleQuizAnswer('B')}>
+                  <span className="mr-3 font-bold">B)</span> Memory formation
                 </Button>
-                <Button variant={selectedAnswer === 'C' ? 'secondary' : 'outline'} className="w-full justify-start" onClick={() => handleQuizAnswer('C')}>
-                  C) Motor control
+                <Button 
+                    variant={selectedAnswer === 'C' ? 'secondary' : 'outline'} 
+                    className="w-full justify-start h-auto py-3" 
+                    onClick={() => handleQuizAnswer('C')}>
+                  <span className="mr-3 font-bold">C)</span> Motor control
                 </Button>
               </div>
             </div>
@@ -113,7 +126,7 @@ export function InterventionDialog({ isOpen }: InterventionDialogProps) {
               </Button>
             </div>
             <AlertDialogFooter>
-              <AlertDialogAction onClick={handleClose}>I'm Focused Now</AlertDialogAction>
+              <Button variant="ghost" onClick={handleClose}>Dismiss</Button>
             </AlertDialogFooter>
            </>
          );
