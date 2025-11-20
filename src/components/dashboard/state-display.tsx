@@ -14,26 +14,30 @@ const stateConfig = {
   focused: {
     icon: Icons.focused,
     label: "Focused",
-    description: "You are in a state of high concentration. Keep it up!",
-    color: "bg-green-500 hover:bg-green-500",
+    description: "High concentration. Optimal state for learning and productivity.",
+    color: "bg-green-500/20 text-green-400 border-green-500/30",
+    iconColor: "text-green-400",
   },
  distracted: {
     icon: Icons.distracted,
     label: "Distracted",
-    description: "Your attention seems to be wandering. An intervention may occur.",
-    color: "bg-yellow-500 hover:bg-yellow-500",
+    description: "Attention is wandering. An intervention may occur to help you refocus.",
+    color: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
+    iconColor: "text-yellow-400",
   },
   drowsy: {
     icon: Icons.drowsy,
     label: "Drowsy",
-    description: "You seem to be losing energy. Maybe take a short break?",
-    color: "bg-blue-500 hover:bg-blue-500",
+    description: "Losing energy. Consider a short break to recharge.",
+    color: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+    iconColor: "text-blue-400",
   },
   confused: {
     icon: Icons.confused,
     label: "Confused",
-    description: "EEG signals are unclear. Recalibrating...",
-    color: "bg-gray-500 hover:bg-gray-500",
+    description: "Signal is unclear. The system is recalibrating.",
+    color: "bg-gray-500/20 text-gray-400 border-gray-500/30",
+    iconColor: "text-gray-400",
   },
 };
 
@@ -44,14 +48,16 @@ export function StateDisplay({ state }: StateDisplayProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Current State</CardTitle>
+        <CardTitle>Current Brain State</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center text-center">
-        <Icon className="h-16 w-16 mb-4 text-primary" />
-        <Badge className={cn("text-lg px-4 py-1 text-primary-foreground", config.color)}>
+      <CardContent className="flex flex-col items-center justify-center text-center space-y-4">
+        <div className={cn("rounded-full p-4 bg-card", config.iconColor)}>
+          <Icon className="h-16 w-16" />
+        </div>
+        <Badge variant="outline" className={cn("text-lg px-4 py-1", config.color)}>
             {config.label}
         </Badge>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground px-4">
           {config.description}
         </p>
       </CardContent>

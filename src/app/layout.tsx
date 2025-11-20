@@ -10,7 +10,7 @@ import { EEGProvider } from "@/context/eeg-context";
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "NeuroFocus PWA",
+  title: "MentisAl",
   description: "A privacy-first PWA for brain-computer interface experiments.",
 };
 
@@ -23,12 +23,13 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#3F51B5" />
+        <meta name="theme-color" content="#18161f" />
       </head>
       <body
         className={cn(
           "min-h-screen bg-background font-body antialiased",
-          inter.variable
+          inter.variable,
+          "dark" // Force dark theme
         )}
       >
         <EEGProvider>

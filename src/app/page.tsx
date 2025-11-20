@@ -1,4 +1,3 @@
-
 "use client";
 
 import { EEGGraph } from "@/components/dashboard/eeg-graph";
@@ -26,10 +25,10 @@ export default function Home() {
       <div className="grid gap-6 md:grid-cols-3">
         <div className="md:col-span-3">
           <h1 className="text-3xl font-bold tracking-tight">
-            Welcome to NeuroFocus
+            Real-Time Neurofeedback
           </h1>
           <p className="text-muted-foreground">
-            Your real-time neurofeedback dashboard is active.
+            Your brainwave activity is being monitored and analyzed.
           </p>
         </div>
 

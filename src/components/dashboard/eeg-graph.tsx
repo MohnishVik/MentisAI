@@ -8,6 +8,7 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
+  Legend,
 } from "recharts";
 import type { EEGDataPoint } from "@/lib/types";
 
@@ -15,15 +16,32 @@ interface EEGGraphProps {
   data: EEGDataPoint[];
 }
 
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="rounded-lg border bg-background/80 backdrop-blur p-2 shadow-sm">
+        <p className="text-sm text-muted-foreground">{`${new Date(label).toLocaleTimeString()}`}</p>
+        {payload.map((pld: any) => (
+           <p key={pld.dataKey} style={{ color: pld.color }} className="text-sm font-medium">
+            {`${pld.name}: ${pld.value.toFixed(2)}`}
+          </p>
+        ))}
+      </div>
+    );
+  }
+
+  return null;
+};
+
 export function EEGGraph({ data }: EEGGraphProps) {
   return (
     <div className="h-[350px] w-full">
       <ResponsiveContainer>
         <LineChart
           data={data}
-          margin={{ top: 5, right: 10, left: -20, bottom: 5 }}
+          margin={{ top: 5, right: 20, left: -10, bottom: 5 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
           <XAxis
             dataKey="timestamp"
             tickFormatter={(time) => new Date(time).toLocaleTimeString()}
@@ -38,15 +56,10 @@ export function EEGGraph({ data }: EEGGraphProps) {
             fontSize={12}
             tickLine={false}
             axisLine={false}
+            label={{ value: 'µV²', angle: -90, position: 'insideLeft', offset: 10, style: { fill: 'hsl(var(--muted-foreground))' } }}
           />
-          <Tooltip
-            contentStyle={{
-              background: "hsl(var(--background))",
-              border: "1px solid hsl(var(--border))",
-              borderRadius: "var(--radius)",
-            }}
-            labelStyle={{ color: "hsl(var(--foreground))" }}
-          />
+          <Tooltip content={<CustomTooltip />} />
+          <Legend wrapperStyle={{paddingTop: '20px'}}/>
           <Line
             type="monotone"
             dataKey="alpha"
