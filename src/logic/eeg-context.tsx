@@ -7,6 +7,7 @@ import React, {
   useState,
   useEffect,
   useMemo,
+  useCallback,
 } from 'react';
 import { Brain, EEGData, FocusState } from '@/lib/brain';
 
@@ -30,6 +31,14 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
 
   const brain = useMemo(() => new Brain(), []);
 
+  const startSimulation = useCallback(() => {
+    brain.start();
+  }, [brain]);
+
+  const stopSimulation = useCallback(() => {
+    brain.stop();
+  }, [brain]);
+
   useEffect(() => {
     brain.onData = (newDataPoint: EEGData) => {
       setData(prevData => {
@@ -46,20 +55,20 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
       setAttention(newAttention);
     };
 
-    brain.start();
+    startSimulation();
 
     return () => {
-      brain.stop();
+      stopSimulation();
     };
-  }, [brain]);
+  }, [brain, startSimulation, stopSimulation]);
 
   const value = {
     data,
     attention,
     state,
     isDistracted: state === 'distracted',
-    startSimulation: () => brain.start(),
-    stopSimulation: () => brain.stop(),
+    startSimulation,
+    stopSimulation,
   };
 
   return <EEGContext.Provider value={value}>{children}</EEGContext.Provider>;

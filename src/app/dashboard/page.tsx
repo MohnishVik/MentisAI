@@ -17,11 +17,18 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
-import { BrainCircuit, Waves, Zap, Coffee, AlertCircle, HelpCircle } from 'lucide-react';
+import {
+  BrainCircuit,
+  Waves,
+  Zap,
+  Coffee,
+  AlertCircle,
+  HelpCircle,
+} from 'lucide-react';
 import { InterventionDialog } from '@/components/intervention-dialog';
 
 function DashboardClient() {
-  const { data, attention, state, isDistracted } = useEEG();
+  const { data, attention, state } = useEEG();
 
   const stateInfo = {
     focused: {
@@ -62,9 +69,7 @@ function DashboardClient() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Live Status
-              </CardTitle>
+              <CardTitle className="text-sm font-medium">Live Status</CardTitle>
               {stateInfo.icon}
             </CardHeader>
             <CardContent>
@@ -107,10 +112,28 @@ function DashboardClient() {
                   theta: { label: 'Theta', color: 'hsl(var(--secondary))' },
                 }}
               >
-                <AreaChart data={data} margin={{ left: -20, right: 20, top: 5, bottom: 5 }}>
+                <AreaChart
+                  data={data}
+                  margin={{ left: -20, right: 20, top: 5, bottom: 5 }}
+                >
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                   <XAxis dataKey="time" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
-                   <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
+                  <XAxis
+                    dataKey="time"
+                    tick={{
+                      fill: 'hsl(var(--muted-foreground))',
+                      fontSize: 12,
+                    }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    tick={{
+                      fill: 'hsl(var(--muted-foreground))',
+                      fontSize: 12,
+                    }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
                   <ChartTooltip
                     cursor={false}
                     content={<ChartTooltipContent indicator="line" />}
