@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from './ui/button';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Icons } from './icons';
 import { useEEG } from '@/logic/eeg-context';
@@ -20,6 +20,28 @@ import { generateAnalogy } from '@/ai/generate-analogy';
 
 const COOLDOWN_PERIOD = 10000; // 10 seconds
 
+const quizQuestions = [
+  {
+    question: 'Which part of the brain is primarily responsible for processing visual information?',
+    options: ['Temporal Lobe', 'Occipital Lobe', 'Parietal Lobe'],
+    correctAnswer: 'B',
+    explanation: 'The Occipital Lobe, located at the back of the head, is the visual processing center of the brain.',
+  },
+  {
+    question: 'What is the main function of a neuron?',
+    options: ['To transmit nerve impulses', 'To produce hormones', 'To digest nutrients'],
+    correctAnswer: 'A',
+    explanation: 'Neurons are specialized cells that transmit electrical and chemical signals, forming the basis of the nervous system.',
+  },
+  {
+    question: 'What is the role of myelin sheath around an axon?',
+    options: ['To store energy', 'To fight infections', 'To speed up nerve impulses'],
+    correctAnswer: 'C',
+    explanation: 'The myelin sheath acts as an insulator, allowing electrical impulses to transmit quickly and efficiently along the nerve cells.',
+  },
+];
+
+
 export function InterventionDialog() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -27,6 +49,7 @@ export function InterventionDialog() {
   const { toast } = useToast();
   const { state } = useEEG();
   const lastInterventionTime = useRef<number>(0);
+  const [activeQuiz, setActiveQuiz] = useState(quizQuestions[0]);
 
   useEffect(() => {
     const now = Date.now();
@@ -35,6 +58,9 @@ export function InterventionDialog() {
       !isDialogOpen &&
       now - lastInterventionTime.current > COOLDOWN_PERIOD
     ) {
+      if (state === 'distracted') {
+        setActiveQuiz(quizQuestions[Math.floor(Math.random() * quizQuestions.length)]);
+      }
       setIsDialogOpen(true);
       setSelectedAnswer(null);
     }
@@ -48,7 +74,7 @@ export function InterventionDialog() {
   const handleGenerateAnalogy = async () => {
     setIsGenerating(true);
     try {
-      const analogy = await generateAnalogy({ topic: 'hippocampus' });
+      const analogy = await generateAnalogy({ topic: activeQuiz.question });
       toast({
         title: 'Analogy Generated!',
         description: analogy,
@@ -67,14 +93,15 @@ export function InterventionDialog() {
 
   const handleQuizAnswer = (answer: string) => {
     setSelectedAnswer(answer);
-    const isCorrect = answer === 'B';
+    const correctOption = String.fromCharCode(65 + activeQuiz.options.findIndex((opt, i) => String.fromCharCode(65 + i) === activeQuiz.correctAnswer));
+    const isCorrect = answer === activeQuiz.correctAnswer;
 
     setTimeout(() => {
       toast({
         title: isCorrect ? 'Correct!' : 'Not Quite!',
         description: isCorrect
           ? "Great job! You're back on track."
-          : 'The hippocampus is primarily involved in memory formation.',
+          : activeQuiz.explanation,
         variant: isCorrect ? 'default' : 'destructive',
       });
       handleClose();
@@ -95,40 +122,25 @@ export function InterventionDialog() {
             </AlertDialogHeader>
             <div className="my-4 rounded-lg border p-4">
               <h4 className="mb-3 font-semibold">
-                What is the primary function of the hippocampus?
+                {activeQuiz.question}
               </h4>
               <div className="space-y-2">
-                <Button
-                  variant={selectedAnswer === 'A' ? 'secondary' : 'outline'}
-                  className={cn(
-                    'h-auto w-full justify-start py-3 text-left',
-                    selectedAnswer === 'A' && 'bg-secondary/80'
-                  )}
-                  onClick={() => handleQuizAnswer('A')}
-                >
-                  <span className="mr-3 font-bold">A)</span> Emotional
-                  regulation
-                </Button>
-                <Button
-                  variant={selectedAnswer === 'B' ? 'secondary' : 'outline'}
-                  className={cn(
-                    'h-auto w-full justify-start py-3 text-left',
-                    selectedAnswer === 'B' && 'bg-secondary/80'
-                  )}
-                  onClick={() => handleQuizAnswer('B')}
-                >
-                  <span className="mr-3 font-bold">B)</span> Memory formation
-                </Button>
-                <Button
-                  variant={selectedAnswer === 'C' ? 'secondary' : 'outline'}
-                  className={cn(
-                    'h-auto w-full justify-start py-3 text-left',
-                    selectedAnswer === 'C' && 'bg-secondary/80'
-                  )}
-                  onClick={() => handleQuizAnswer('C')}
-                >
-                  <span className="mr-3 font-bold">C)</span> Motor control
-                </Button>
+                {activeQuiz.options.map((option, index) => {
+                   const optionLetter = String.fromCharCode(65 + index);
+                   return (
+                    <Button
+                      key={optionLetter}
+                      variant={selectedAnswer === optionLetter ? 'secondary' : 'outline'}
+                      className={cn(
+                        'h-auto w-full justify-start py-3 text-left',
+                        selectedAnswer === optionLetter && 'bg-secondary/80'
+                      )}
+                      onClick={() => handleQuizAnswer(optionLetter)}
+                    >
+                      <span className="mr-3 font-bold">{optionLetter})</span> {option}
+                    </Button>
+                   )
+                })}
               </div>
             </div>
             <AlertDialogFooter>
@@ -157,7 +169,7 @@ export function InterventionDialog() {
                 {isGenerating && (
                   <Icons.spinner className="mr-2 animate-spin" />
                 )}
-                Generate Analogy
+                Generate Analogy for the Last Question
               </Button>
             </div>
             <AlertDialogFooter>

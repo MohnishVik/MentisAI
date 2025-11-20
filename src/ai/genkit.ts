@@ -8,7 +8,7 @@
 
 import { genkit, Ai } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
-import { next } from '@genkit-ai/next';
+import next from '@genkit-ai/next';
 
 // This is the global AI instance that will be used throughout the app.
 // It is configured with the Google AI plugin and the Next.js plugin for integration.
@@ -21,8 +21,8 @@ export const ai: Ai = genkit({
   ],
   // We can enable logging for debugging purposes during development.
   // In production, this should be set to 'warn' or 'error'.
-  logLevel: 'debug',
+  // logLevel: 'debug',
   // This prevents Genkit from trying to write trace data to a file system
   // that may not be available in a serverless environment.
-  enableTracing: false,
+  // enableTracing: false,
 });
