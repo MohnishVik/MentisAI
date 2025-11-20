@@ -2,7 +2,7 @@
 
 ![Mentis AI Logo](https://placehold.co/150x150/212121/FFFF00?text=MentisAI)
 
-**Mentis AI** is a next-generation, privacy-first Progressive Web App (PWA) designed to revolutionize the learning experience. Built as a prototype for the **Firebase Studio Hackathon**, it simulates a real-time connection to a user's cognitive state, offering intelligent, AI-powered interventions to enhance focus and comprehension.
+**Mentis AI** is a next-generation, privacy-first Progressive Web App (PWA) designed to revolutionize the learning experience. Built as a prototype for the **Nallas Hackathon**, it simulates a real-time connection to a user's cognitive state, offering intelligent, AI-powered interventions to enhance focus and comprehension.
 
 This platform showcases a modern, high-tech interface and a robust backend to create an immersive and adaptive educational environment.
 
@@ -53,7 +53,7 @@ npm install
 
 ### 2. Configure Generative AI (Google AI)
 
-To enable the generative AI features, you need a Google AI API key.
+To enable the generative AI features in future addition of the prototype, you will need a Google AI API key.
 
 1.  Obtain an API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
 2.  Create a file named `.env` in the root of the project.
