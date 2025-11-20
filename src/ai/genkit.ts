@@ -1,5 +1,4 @@
 
-'use server';
 /**
  * @fileoverview This file initializes the Genkit AI instance with plugins.
  * It ensures that the AI capabilities are configured and available for use
