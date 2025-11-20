@@ -1,16 +1,21 @@
 {
-  "name": "NeuroFocus PWA",
-  "short_name": "NeuroFocus",
-  "description": "A privacy-first PWA for brain-computer interface experiments.",
+  "name": "Mentis AI",
+  "short_name": "MentisAI",
+  "description": "An adaptive learning platform.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F0F2F5",
-  "theme_color": "#3F51B5",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }

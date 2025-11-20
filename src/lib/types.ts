@@ -1,16 +1,31 @@
+export type Role = "student" | "instructor" | "admin";
 
-export interface UserConsent {
-  analytics: boolean;
-  llm: boolean;
-  recordings: boolean;
+export interface UserProfile {
+  displayName: string;
+  email: string;
+  role: Role;
+  createdOn: string;
+  lastActive: string;
+  consent: {
+    allowDerivedLearningData: boolean;
+    consentTimestamp: string;
+    consentVersion: string;
+  };
+  preferences: {
+    darkMode: boolean;
+  };
 }
 
-export interface EEGDataPoint {
-  timestamp: number;
-  alpha: number;
-  beta: number;
-  theta: number;
-  attention: number;
+export interface LearningSessionEvent {
+  state: "distracted" | "focused" | "drowsy";
+  timestamp: string;
+  actionTriggered: "quiz" | "explanation" | "cue" | "audio" | null;
 }
 
-export type UserState = "focused" | "distracted" | "drowsy" | "confused";
+export interface LearningSession {
+  userId: string;
+  courseId: string;
+  startedOn: string;
+  events: LearningSessionEvent[];
+  isAnonymized: boolean;
+}

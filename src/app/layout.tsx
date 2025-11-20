@@ -1,17 +1,15 @@
-import type { Metadata } from "next";
-import "./globals.css";
-import { Inter } from "next/font/google";
-import { cn } from "@/lib/utils";
-import { Toaster } from "@/components/ui/toaster";
-import { Header } from "@/components/header";
-import { PwaLoader } from "@/components/pwa-loader";
-import { EEGProvider } from "@/context/eeg-context";
+import type { Metadata } from 'next';
+import './globals.css';
+import { Inter } from 'next/font/google';
+import { cn } from '@/lib/utils';
+import { Toaster } from '@/components/ui/toaster';
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: "MentisAl",
-  description: "A privacy-first PWA for brain-computer interface experiments.",
+  title: 'Mentis AI',
+  description: 'An adaptive learning platform.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({
@@ -23,24 +21,21 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#18161f" />
+        <meta name="theme-color" content="#09090B" />
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
       </head>
       <body
         className={cn(
-          "min-h-screen bg-background font-body antialiased",
+          'min-h-screen bg-background font-body antialiased',
           inter.variable,
-          "dark" // Force dark theme
+          'dark' // Force dark theme
         )}
         suppressHydrationWarning={true}
       >
-        <EEGProvider>
-          <div className="relative flex min-h-dvh flex-col bg-background">
-            <Header />
-            <main className="flex-1">{children}</main>
-          </div>
-          <Toaster />
-          <PwaLoader />
-        </EEGProvider>
+        <div className="relative flex min-h-dvh flex-col bg-background">
+          <main className="flex-1">{children}</main>
+        </div>
+        <Toaster />
       </body>
     </html>
   );

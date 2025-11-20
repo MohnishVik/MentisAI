@@ -16,15 +16,42 @@ import {
   Unplug,
   BatteryCharging,
   Loader2,
-} from "lucide-react";
+  type LucideIcon,
+} from 'lucide-react';
+
+export type Icon = LucideIcon;
 
 export const Icons = {
   logo: (props: LucideProps) => (
-    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-      <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z" fill="currentColor" opacity="0.8"/>
-      <path d="M9.5 13.5c-1.652 0-3.13.91-3.968 2.29a7.957 7.957 0 0 1-.371-2.29c0-1.841.626-3.53 1.685-4.887.276.578.691 1.085 1.209 1.493a5.03 5.03 0 0 1-1.055 2.894M14.5 13.5c1.652 0 3.13-.91 3.968-2.29a7.957 7.957 0 0 0 .371 2.29c0 1.841-.626 3.53-1.685 4.887-.276-.578-.691-1.085-1.209-1.493a5.03 5.03 0 0 0 1.055-2.894" fill="hsl(var(--accent))"/>
-      <path d="M8 11.5c.812 0 1.543-.342 2.073-.902a4.996 4.996 0 0 1 3.854 0c.53.56 1.26.902 2.073.902" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M6.5 9.5c0-2.481 2.462-4.5 5.5-4.5s5.5 2.019 5.5 4.5" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path
+        d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z"
+        fill="hsl(var(--primary))"
+        opacity="0.9"
+      />
+      <path
+        d="M9.5 13.5c-1.652 0-3.13.91-3.968 2.29a7.957 7.957 0 0 1-.371-2.29c0-1.841.626-3.53 1.685-4.887.276.578.691 1.085 1.209 1.493a5.03 5.03 0 0 1-1.055 2.894M14.5 13.5c1.652 0 3.13-.91 3.968-2.29a7.957 7.957 0 0 0 .371 2.29c0 1.841-.626 3.53-1.685 4.887-.276-.578-.691-1.085-1.209-1.493a5.03 5.03 0 0 0 1.055-2.894"
+        fill="hsl(var(--accent))"
+      />
+      <path
+        d="M8 11.5c.812 0 1.543-.342 2.073-.902a4.996 4.996 0 0 1 3.854 0c.53.56 1.26.902 2.073.902"
+        stroke="#FFFFFF"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6.5 9.5c0-2.481 2.462-4.5 5.5-4.5s5.5 2.019 5.5 4.5"
+        stroke="#FFFFFF"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   google: (props: LucideProps) => (
