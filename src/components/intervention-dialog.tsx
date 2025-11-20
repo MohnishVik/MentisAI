@@ -206,10 +206,12 @@ export function InterventionDialog() {
         return null; 
     }
   };
+  
+  const content = renderContent();
 
   return (
     <AlertDialog open={isDialogOpen}>
-      {isDialogOpen && <AlertDialogContent>{renderContent()}</AlertDialogContent>}
+      {content && <AlertDialogContent>{content}</AlertDialogContent>}
     </AlertDialog>
   );
 }
