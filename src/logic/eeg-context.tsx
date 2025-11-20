@@ -42,19 +42,19 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
   const brain = useMemo(() => new Brain(), []);
 
   const setInterventionActive = useCallback((isActive: boolean) => {
-    if (isActive) {
+    _setInterventionActive(isActive);
+    
+    // If an intervention is ending (isActive is false), start the cooldown.
+    if (!isActive) {
       if (cooldownTimer.current) {
         clearTimeout(cooldownTimer.current);
+      }
+      // After the cooldown, set isInterventionActive back to false,
+      // allowing a new intervention to be triggered.
+      cooldownTimer.current = setTimeout(() => {
+        _setInterventionActive(false);
         cooldownTimer.current = null;
-      }
-      _setInterventionActive(true);
-    } else {
-      if (!cooldownTimer.current) {
-        cooldownTimer.current = setTimeout(() => {
-          _setInterventionActive(false);
-          cooldownTimer.current = null;
-        }, INTERVENTION_COOLDOWN);
-      }
+      }, INTERVENTION_COOLDOWN);
     }
   }, []);
 
@@ -78,8 +78,6 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
     };
 
     brain.onStateChange = (newState: FocusState, newAttention: number) => {
-      // The state should always update based on the brain simulation,
-      // The intervention dialog logic will decide whether to show based on this state.
       setState(newState);
       setAttention(newAttention);
     };

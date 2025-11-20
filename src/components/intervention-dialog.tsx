@@ -73,20 +73,21 @@ export function InterventionDialog() {
       }
 
       setIsDialogOpen(true);
-      setInterventionActive(true);
+      setInterventionActive(true); // Signal that an intervention is starting
       setSelectedAnswer(null);
     }
   }, [state, isInterventionActive, isDialogOpen, setInterventionActive, setIsDialogOpen]);
 
   const handleClose = () => {
     setIsDialogOpen(false);
+    // This will start the cooldown in the context
     setInterventionActive(false); 
   };
 
   const handleGenerateAnalogy = async () => {
     setIsGenerating(true);
     try {
-      const analogy = await generateAnalogy({ topic: activeQuiz.question });
+      const analogy = await generateAnalogy({ topic: "The Hippocampus" });
       toast({
         title: 'Analogy Generated!',
         description: analogy,
@@ -180,7 +181,7 @@ export function InterventionDialog() {
                 {isGenerating && (
                   <Icons.spinner className="mr-2 animate-spin" />
                 )}
-                Generate Analogy for the Last Question
+                Generate Analogy
               </Button>
             </div>
             <AlertDialogFooter>
