@@ -17,11 +17,7 @@ import { Icons } from './icons';
 import { useEEG } from '@/logic/eeg-context';
 import { cn } from '@/lib/utils';
 
-interface InterventionDialogProps {
-  isOpen: boolean;
-}
-
-export function InterventionDialog({ isOpen }: InterventionDialogProps) {
+export function InterventionDialog() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -29,11 +25,16 @@ export function InterventionDialog({ isOpen }: InterventionDialogProps) {
   const { state } = useEEG();
 
   useEffect(() => {
-    if (isOpen && !isDialogOpen) {
+    // Open the dialog only if a non-focused state is detected and the dialog is not already open.
+    // This prevents the dialog from re-opening on every state flicker.
+    if (
+      (state === 'distracted' || state === 'confused' || state === 'drowsy') &&
+      !isDialogOpen
+    ) {
       setIsDialogOpen(true);
       setSelectedAnswer(null); // Reset selection when dialog opens
     }
-  }, [isOpen, isDialogOpen]);
+  }, [state, isDialogOpen]);
 
   const handleClose = () => {
     setIsDialogOpen(false);
@@ -87,19 +88,28 @@ export function InterventionDialog({ isOpen }: InterventionDialogProps) {
               <div className="space-y-2">
                 <Button 
                     variant={selectedAnswer === 'A' ? 'secondary' : 'outline'} 
-                    className="w-full justify-start h-auto py-3" 
+                    className={cn(
+                      "w-full justify-start h-auto py-3 text-left",
+                      selectedAnswer === 'A' && 'bg-secondary/80'
+                    )}
                     onClick={() => handleQuizAnswer('A')}>
                   <span className="mr-3 font-bold">A)</span> Emotional regulation
                 </Button>
                 <Button 
                     variant={selectedAnswer === 'B' ? 'secondary' : 'outline'} 
-                    className="w-full justify-start h-auto py-3" 
+                    className={cn(
+                      "w-full justify-start h-auto py-3 text-left",
+                       selectedAnswer === 'B' && 'bg-secondary/80'
+                    )}
                     onClick={() => handleQuizAnswer('B')}>
                   <span className="mr-3 font-bold">B)</span> Memory formation
                 </Button>
                 <Button 
                     variant={selectedAnswer === 'C' ? 'secondary' : 'outline'} 
-                    className="w-full justify-start h-auto py-3" 
+                    className={cn(
+                      "w-full justify-start h-auto py-3 text-left",
+                       selectedAnswer === 'C' && 'bg-secondary/80'
+                    )}
                     onClick={() => handleQuizAnswer('C')}>
                   <span className="mr-3 font-bold">C)</span> Motor control
                 </Button>
