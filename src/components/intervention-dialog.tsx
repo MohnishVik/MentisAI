@@ -58,29 +58,22 @@ export function InterventionDialog() {
   const [activeQuiz, setActiveQuiz] = useState(quizQuestions[0]);
   const { toast } = useToast();
   
-  // The context now provides the intervention state and a function to close it.
   const { interventionType, isDialogOpen, closeIntervention } = useEEG();
 
-  // Use a ref to hold the intervention type so it doesn't change during the dialog's lifecycle.
   const triggeredState = useRef<FocusState | null>(null);
 
   useEffect(() => {
-    // When the dialog is told to open, latch the intervention type.
     if (isDialogOpen && interventionType) {
       triggeredState.current = interventionType;
       
-      // If the intervention is a quiz, pick a new random question.
       if (interventionType === 'distracted') {
         setActiveQuiz(quizQuestions[Math.floor(Math.random() * quizQuestions.length)]);
       }
-      // Reset local state for the new dialog instance.
       setSelectedAnswer(null);
     }
   }, [isDialogOpen, interventionType]);
 
 
-  // This single handler now manages closing the dialog for all cases.
-  // The context handles the cooldown logic.
   const handleClose = () => {
     closeIntervention();
   };
@@ -210,16 +203,13 @@ export function InterventionDialog() {
           </>
         );
       default:
-        // This case should not happen if logic is correct, but it's a safe fallback.
         return null; 
     }
   };
 
   return (
-    // The dialog's open state is now directly controlled by the context.
-    // onOpenChange is not needed as the context handles closing.
     <AlertDialog open={isDialogOpen}>
-      <AlertDialogContent>{renderContent()}</AlertDialogContent>
+      {isDialogOpen && <AlertDialogContent>{renderContent()}</AlertDialogContent>}
     </AlertDialog>
   );
 }
