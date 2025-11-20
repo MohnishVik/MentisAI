@@ -22,6 +22,8 @@ interface EEGContextType {
   isDistracted: boolean;
   isInterventionActive: boolean;
   setInterventionActive: (isActive: boolean) => void;
+  isDialogOpen: boolean;
+  setIsDialogOpen: (isOpen: boolean) => void;
   startSimulation: () => void;
   stopSimulation: () => void;
 }
@@ -33,27 +35,23 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
   const [attention, setAttention] = useState(0.5);
   const [state, setState] = useState<FocusState>('focused');
   
-  // New state to manage intervention lifecycle
   const [isInterventionActive, _setInterventionActive] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const cooldownTimer = useRef<NodeJS.Timeout | null>(null);
 
   const brain = useMemo(() => new Brain(), []);
 
-  // Wrap the state setter to manage cooldown
   const setInterventionActive = useCallback((isActive: boolean) => {
     if (isActive) {
-      // If we are activating an intervention, clear any existing cooldown timer
       if (cooldownTimer.current) {
         clearTimeout(cooldownTimer.current);
         cooldownTimer.current = null;
       }
       _setInterventionActive(true);
     } else {
-      // If we are deactivating, don't set to false immediately.
-      // Instead, start a cooldown timer. The state remains active during cooldown.
       if (!cooldownTimer.current) {
         cooldownTimer.current = setTimeout(() => {
-          _setInterventionActive(false); // Set to false only after cooldown
+          _setInterventionActive(false);
           cooldownTimer.current = null;
         }, INTERVENTION_COOLDOWN);
       }
@@ -79,16 +77,15 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
       });
     };
 
-    // The brain's state change will only be processed if an intervention is not active
     brain.onStateChange = (newState: FocusState, newAttention: number) => {
-      if (!isInterventionActive) {
-        setState(newState);
-      }
+      // The state should always update based on the brain simulation,
+      // The intervention dialog logic will decide whether to show based on this state.
+      setState(newState);
       setAttention(newAttention);
     };
     
-    // Pass the active state to the brain so it can pause itself
-    brain.isPaused = isInterventionActive;
+    // Pause the brain's state-changing mechanism only when the dialog is open
+    brain.isPaused = isDialogOpen;
 
 
     startSimulation();
@@ -99,7 +96,7 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
         clearTimeout(cooldownTimer.current);
       }
     };
-  }, [brain, startSimulation, stopSimulation, isInterventionActive]);
+  }, [brain, startSimulation, stopSimulation, isDialogOpen]);
 
   const value = {
     data,
@@ -108,6 +105,8 @@ export function EEGProvider({ children }: { children: React.ReactNode }) {
     isDistracted: state === 'distracted',
     isInterventionActive,
     setInterventionActive,
+    isDialogOpen,
+    setIsDialogOpen,
     startSimulation,
     stopSimulation,
   };

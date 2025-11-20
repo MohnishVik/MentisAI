@@ -52,13 +52,12 @@ const quizQuestions = [
 ];
 
 export function InterventionDialog() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [activeQuiz, setActiveQuiz] = useState(quizQuestions[0]);
   
   const { toast } = useToast();
-  const { state, isInterventionActive, setInterventionActive } = useEEG();
+  const { state, isInterventionActive, setInterventionActive, isDialogOpen, setIsDialogOpen } = useEEG();
   const triggeredState = useRef<string | null>(null);
 
 
@@ -67,7 +66,6 @@ export function InterventionDialog() {
       (state === 'distracted' || state === 'confused' || state === 'drowsy') &&
       !isInterventionActive && !isDialogOpen
     ) {
-      // Capture the state that triggered the dialog
       triggeredState.current = state;
       
       if (state === 'distracted') {
@@ -78,11 +76,10 @@ export function InterventionDialog() {
       setInterventionActive(true);
       setSelectedAnswer(null);
     }
-  }, [state, isInterventionActive, isDialogOpen, setInterventionActive]);
+  }, [state, isInterventionActive, isDialogOpen, setInterventionActive, setIsDialogOpen]);
 
   const handleClose = () => {
     setIsDialogOpen(false);
-    // This will start the cooldown period in the context
     setInterventionActive(false); 
   };
 
@@ -123,7 +120,6 @@ export function InterventionDialog() {
   };
 
   const renderContent = () => {
-    // Use the state that was captured when the dialog was triggered
     switch (triggeredState.current) {
       case 'distracted':
         return (
@@ -212,7 +208,6 @@ export function InterventionDialog() {
           </>
         );
       default:
-        // This can happen if the dialog is somehow opened without a trigger state
         return (
            <AlertDialogHeader>
               <AlertDialogTitle>Attention Check</AlertDialogTitle>
@@ -230,7 +225,7 @@ export function InterventionDialog() {
   };
 
   return (
-    <AlertDialog open={isDialogOpen}>
+    <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       <AlertDialogContent>{renderContent()}</AlertDialogContent>
     </AlertDialog>
   );
