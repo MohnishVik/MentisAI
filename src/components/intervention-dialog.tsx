@@ -11,64 +11,79 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from './ui/button';
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Icons } from './icons';
 import { useEEG } from '@/logic/eeg-context';
 import { cn } from '@/lib/utils';
 import { generateAnalogy } from '@/ai/generate-analogy';
 
-const COOLDOWN_PERIOD = 10000; // 10 seconds
-
 const quizQuestions = [
   {
-    question: 'Which part of the brain is primarily responsible for processing visual information?',
+    question:
+      'Which part of the brain is primarily responsible for processing visual information?',
     options: ['Temporal Lobe', 'Occipital Lobe', 'Parietal Lobe'],
     correctAnswer: 'B',
-    explanation: 'The Occipital Lobe, located at the back of the head, is the visual processing center of the brain.',
+    explanation:
+      'The Occipital Lobe, located at the back of the head, is the visual processing center of the brain.',
   },
   {
     question: 'What is the main function of a neuron?',
-    options: ['To transmit nerve impulses', 'To produce hormones', 'To digest nutrients'],
+    options: [
+      'To transmit nerve impulses',
+      'To produce hormones',
+      'To digest nutrients',
+    ],
     correctAnswer: 'A',
-    explanation: 'Neurons are specialized cells that transmit electrical and chemical signals, forming the basis of the nervous system.',
+    explanation:
+      'Neurons are specialized cells that transmit electrical and chemical signals, forming the basis of the nervous system.',
   },
   {
-    question: 'What is the role of myelin sheath around an axon?',
-    options: ['To store energy', 'To fight infections', 'To speed up nerve impulses'],
+    question: 'What is the role of the myelin sheath around an axon?',
+    options: [
+      'To store energy',
+      'To fight infections',
+      'To speed up nerve impulses',
+    ],
     correctAnswer: 'C',
-    explanation: 'The myelin sheath acts as an insulator, allowing electrical impulses to transmit quickly and efficiently along the nerve cells.',
+    explanation:
+      'The myelin sheath acts as an insulator, allowing electrical impulses to transmit quickly and efficiently along the nerve cells.',
   },
 ];
-
 
 export function InterventionDialog() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const { toast } = useToast();
-  const { state } = useEEG();
-  const lastInterventionTime = useRef<number>(0);
   const [activeQuiz, setActiveQuiz] = useState(quizQuestions[0]);
+  
+  const { toast } = useToast();
+  const { state, isInterventionActive, setInterventionActive } = useEEG();
+  const triggeredState = useRef<string | null>(null);
+
 
   useEffect(() => {
-    const now = Date.now();
     if (
       (state === 'distracted' || state === 'confused' || state === 'drowsy') &&
-      !isDialogOpen &&
-      now - lastInterventionTime.current > COOLDOWN_PERIOD
+      !isInterventionActive && !isDialogOpen
     ) {
+      // Capture the state that triggered the dialog
+      triggeredState.current = state;
+      
       if (state === 'distracted') {
         setActiveQuiz(quizQuestions[Math.floor(Math.random() * quizQuestions.length)]);
       }
+
       setIsDialogOpen(true);
+      setInterventionActive(true);
       setSelectedAnswer(null);
     }
-  }, [state, isDialogOpen]);
+  }, [state, isInterventionActive, isDialogOpen, setInterventionActive]);
 
   const handleClose = () => {
     setIsDialogOpen(false);
-    lastInterventionTime.current = Date.now();
+    // This will start the cooldown period in the context
+    setInterventionActive(false); 
   };
 
   const handleGenerateAnalogy = async () => {
@@ -93,7 +108,6 @@ export function InterventionDialog() {
 
   const handleQuizAnswer = (answer: string) => {
     setSelectedAnswer(answer);
-    const correctOption = String.fromCharCode(65 + activeQuiz.options.findIndex((opt, i) => String.fromCharCode(65 + i) === activeQuiz.correctAnswer));
     const isCorrect = answer === activeQuiz.correctAnswer;
 
     setTimeout(() => {
@@ -109,7 +123,8 @@ export function InterventionDialog() {
   };
 
   const renderContent = () => {
-    switch (state) {
+    // Use the state that was captured when the dialog was triggered
+    switch (triggeredState.current) {
       case 'distracted':
         return (
           <>
@@ -121,30 +136,30 @@ export function InterventionDialog() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="my-4 rounded-lg border p-4">
-              <h4 className="mb-3 font-semibold">
-                {activeQuiz.question}
-              </h4>
+              <h4 className="mb-3 font-semibold">{activeQuiz.question}</h4>
               <div className="space-y-2">
                 {activeQuiz.options.map((option, index) => {
-                   const optionLetter = String.fromCharCode(65 + index);
-                   return (
+                  const optionLetter = String.fromCharCode(65 + index);
+                  return (
                     <Button
                       key={optionLetter}
-                      variant={selectedAnswer === optionLetter ? 'secondary' : 'outline'}
+                      variant="outline"
                       className={cn(
                         'h-auto w-full justify-start py-3 text-left',
-                        selectedAnswer === optionLetter && 'bg-secondary/80'
+                        selectedAnswer === optionLetter ? 'border-primary ring-2 ring-primary' : ''
                       )}
                       onClick={() => handleQuizAnswer(optionLetter)}
+                      disabled={!!selectedAnswer}
                     >
-                      <span className="mr-3 font-bold">{optionLetter})</span> {option}
+                      <span className="mr-3 font-bold">{optionLetter})</span>{' '}
+                      {option}
                     </Button>
-                   )
+                  );
                 })}
               </div>
             </div>
             <AlertDialogFooter>
-              <Button variant="ghost" onClick={handleClose}>
+              <Button variant="ghost" onClick={handleClose} disabled={!!selectedAnswer}>
                 Dismiss
               </Button>
             </AlertDialogFooter>
@@ -197,12 +212,25 @@ export function InterventionDialog() {
           </>
         );
       default:
-        return null;
+        // This can happen if the dialog is somehow opened without a trigger state
+        return (
+           <AlertDialogHeader>
+              <AlertDialogTitle>Attention Check</AlertDialogTitle>
+              <AlertDialogDescription>
+                Please refocus on your learning session.
+              </AlertDialogDescription>
+              <AlertDialogFooter>
+                 <AlertDialogAction onClick={handleClose}>
+                    Dismiss
+                  </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogHeader>
+        );
     }
   };
 
   return (
-    <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+    <AlertDialog open={isDialogOpen}>
       <AlertDialogContent>{renderContent()}</AlertDialogContent>
     </AlertDialog>
   );
