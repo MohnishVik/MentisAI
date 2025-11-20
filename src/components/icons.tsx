@@ -12,9 +12,6 @@ import {
   Laptop,
   Check,
   MoreVertical,
-  HelpCircle,
-  Unplug,
-  BatteryCharging,
   Loader2,
   type LucideIcon,
 } from 'lucide-react';
@@ -87,8 +84,4 @@ export const Icons = {
   laptop: Laptop,
   check: Check,
   moreVertical: MoreVertical,
-  focused: BrainCircuit,
-  distracted: Unplug,
-  drowsy: BatteryCharging,
-  confused: HelpCircle,
 };
