@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from './ui/button';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Icons } from './icons';
 
@@ -21,7 +21,14 @@ interface InterventionDialogProps {
 
 export function InterventionDialog({ isOpen }: InterventionDialogProps) {
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (isOpen) {
+      setIsDialogOpen(true);
+    }
+  }, [isOpen]);
 
   const handleGenerateAnalogy = async () => {
     setIsGenerating(true);
@@ -35,8 +42,12 @@ export function InterventionDialog({ isOpen }: InterventionDialogProps) {
     setIsGenerating(false);
   };
 
+  const handleClose = () => {
+    setIsDialogOpen(false);
+  };
+
   return (
-    <AlertDialog open={isOpen}>
+    <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Are you feeling distracted?</AlertDialogTitle>
@@ -76,7 +87,7 @@ export function InterventionDialog({ isOpen }: InterventionDialogProps) {
           </div>
         </div>
         <AlertDialogFooter>
-          <AlertDialogAction>I'm Focused Now</AlertDialogAction>
+          <AlertDialogAction onClick={handleClose}>I'm Focused Now</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
