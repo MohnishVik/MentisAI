@@ -1,5 +1,5 @@
 
-export type FocusState = 'focused' | 'distracted' | 'drowsy';
+export type FocusState = 'focused' | 'distracted' | 'drowsy' | 'confused';
 
 export interface EEGData {
   time: number;
@@ -39,7 +39,9 @@ export class Brain {
       this.state = 'distracted';
     } else if (random < 0.15) {
       this.state = 'drowsy';
-    } else if (this.state !== 'focused' && random < 0.4) {
+    } else if (random < 0.2) {
+      this.state = 'confused';
+    } else if (this.state !== 'focused' && random < 0.5) {
       this.state = 'focused';
     }
 
@@ -71,6 +73,11 @@ export class Brain {
         alpha = 10 + Math.random() * 5;
         beta = 5 + Math.random() * 3;
         theta = 10 + Math.random() * 4;
+        break;
+      case 'confused':
+        alpha = 9 + Math.random() * 3;
+        beta = 8 + Math.random() * 3;
+        theta = 9 + Math.random() * 3;
         break;
     }
 

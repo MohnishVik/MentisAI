@@ -17,7 +17,7 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
-import { BrainCircuit, Waves, Zap, Coffee, AlertCircle } from 'lucide-react';
+import { BrainCircuit, Waves, Zap, Coffee, AlertCircle, HelpCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { InterventionDialog } from '@/components/intervention-dialog';
 
@@ -43,11 +43,17 @@ function DashboardClient() {
       color: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
       description: 'Your attention has shifted. Regain your focus.',
     },
+    confused: {
+      icon: <HelpCircle className="h-6 w-6 text-purple-400" />,
+      label: 'Confused',
+      color: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+      description: 'The material may be challenging. Need a hint?',
+    },
   }[state];
 
   return (
     <>
-      <InterventionDialog isOpen={isDistracted} />
+      <InterventionDialog isOpen={state === 'distracted' || state === 'confused' || state === 'drowsy'} />
       <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
         <div className="flex items-center justify-between space-y-2">
           <h2 className="text-3xl font-bold tracking-tight">
